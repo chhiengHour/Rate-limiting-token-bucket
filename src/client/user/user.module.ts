@@ -8,6 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { BaseModule } from 'src/base/base.module';
 import { RedisModule } from 'src/redis/redis.module';
+import { ToktenBucketService } from 'src/base/token.bucket.service';
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { RedisModule } from 'src/redis/redis.module';
     RedisModule
   ],
   controllers: [UserController],
-  providers: [UserService, UserSeedService],
+  providers: [UserService, UserSeedService, ToktenBucketService],
   exports: [UserService],
 })
 export class UserModule { }

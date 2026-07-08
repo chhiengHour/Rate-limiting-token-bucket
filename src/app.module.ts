@@ -9,6 +9,7 @@ import { BaseModule } from './base/base.module';
 import { EntityBaseSubscriber } from './base/entity.base.subscriber';
 import { LoggerMiddleware } from './base/logger.middleware';
 import { RedisModule } from './redis/redis.module';
+import { ToktenBucketService } from './base/token.bucket.service';
 
 
 @Module({

@@ -20,7 +20,7 @@ export class UserController {
   @Get('profile')
   @HttpCode(HttpStatus.OK)
   @UseGuards(Authurization)
-  @Permission('system:user:profile:view')
+  // @Permission('system:user:profile:view')
   async profile(): Promise<BaseResponse<number>> {
     const result = new BaseResponse<number>(1);
     return result;
