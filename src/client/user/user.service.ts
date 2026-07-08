@@ -24,14 +24,21 @@ export class UserService {
   async login(request: LoginDto): Promise<BaseResponse<TokenDto>> {
 
     const user = await this.userRepository.findOne({
-      where: { username: request.username }
+      where: { username: request.username },
+      select: {
+        id: true,
+        name: true,
+        username: true,
+        password: true
+      }
     });
 
     if (!user) {
       throw new NotFoundException('user not found');
     }
 
-    if (!bcrypt.compareSync(request.password, user.password)) {
+    const isPasswordValid = await bcrypt.compare(request.password, user.password);
+    if (!isPasswordValid) {
       throw new BadRequestException('Invalid password');
     }
 
@@ -42,16 +49,14 @@ export class UserService {
       type: UserType.CLIENT
     }
 
-    const accessToken = await this.jwtService.sign(payload, {
-      expiresIn: '1300s'
-    });
-    const refreshToken = await this.jwtService.sign(payload, {
-      expiresIn: '7d'
-    });
-
-    const userPermissionRedisKey = `user_permissions_${payload.userId}`
-    await this.redisService.del(userPermissionRedisKey);
-    await this.redisService.set(userPermissionRedisKey, ['system:user:create', 'system:user:profile:view'], 1000);
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(payload, {
+        expiresIn: '1300s'
+      }),
+      this.jwtService.signAsync(payload, {
+        expiresIn: '7d'
+      })
+    ]);
 
     const result = new BaseResponse<TokenDto>();
     result.data = {

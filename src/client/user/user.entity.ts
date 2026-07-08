@@ -1,7 +1,8 @@
 import { EntityBase } from 'src/base/base.entity';
-import { Entity, Column } from 'typeorm';
+import { Entity, Column, Index } from 'typeorm';
 
 @Entity()
+@Index(['username'], { unique: true })
 export class User extends EntityBase {
   @Column({ type: 'varchar', length: 50, nullable: false })
   name: string;

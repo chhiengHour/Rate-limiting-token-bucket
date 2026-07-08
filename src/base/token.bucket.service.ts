@@ -30,11 +30,10 @@ export class ToktenBucketService {
         }
 
         tokens--;
-        await redis.hset(key, {
+        await redis.multi().hset(key, {
             tokens,
             timestamp
-        });
-        await redis.expire(key, 60);
+        }).expire(key, 60).exec();
 
         return true;
     }

@@ -6,12 +6,14 @@ import { TokenDto } from './dto/token.dto';
 import { Authurization } from '../../base/authurization';
 import { Permission } from 'src/base/permission';
 import { CreateSystemUserDto } from './dto/create.system.user.tdo';
+import { TokenBucketGuard } from 'src/base/token.bucket.guard';
 
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
   @Post('login')
+  @UseGuards(TokenBucketGuard)
   @HttpCode(HttpStatus.OK)
   async login(@Body() request: LoginDto): Promise<BaseResponse<TokenDto>> {
     return await this.userService.login(request);
