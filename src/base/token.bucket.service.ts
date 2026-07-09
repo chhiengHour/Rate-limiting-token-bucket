@@ -10,8 +10,8 @@ export class ToktenBucketService {
     async consume(key: string): Promise<boolean> {
         const redis = await this.redisService.getRedis();
         const data = await redis.hgetall(key);
-        const capacity = 5; // The maximum number of tokens a bucket can hold.
-        const refillTime = 5; // refill time 5s
+        const capacity = 5; // Maximum number of tokens the bucket can hold
+        const refillTime = 5; // Refill tokens every 5 seconds
         const dateNow = Date.now();
 
         let tokens = data.tokens && Number.isFinite(Number(data.tokens)) ? Number(data.tokens) : capacity;
@@ -25,6 +25,7 @@ export class ToktenBucketService {
             return false;
         }
 
+        // Keep the remaining elapsed time for the next request.
         if (refill > 0) {
             timestamp += refill * refillTime * 1000;
         }
