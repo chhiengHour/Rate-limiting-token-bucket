@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtVerifyToken } from "./jwt.verify.token";
 import { TokenPayloadDto } from "./token.payload.dto";
 import { Reflector } from "@nestjs/core";
@@ -19,8 +19,8 @@ export class Authurization implements CanActivate {
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const request = context.switchToHttp().getRequest();
         let token = request.headers['authorization'];
-        if (!token) { return false; }
         token = token.split(' ')[1];
+        if (!token) throw new UnauthorizedException("Unauthorized");
 
         const payload = JwtVerifyToken<TokenPayloadDto>(token, process.env.JWT_SECRET);
         if (!payload?.userId) return false;
